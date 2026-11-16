@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Invoice Template Maker</title>
+<meta name="description" content="Design blank BIR invoices (VAT and Non-VAT) and fill out BIR Form 1906, then print or save as PDF. Works offline in your browser.">
+<meta name="theme-color" content="#1d4e89">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Invoice Template Maker">
+<meta property="og:description" content="Design blank BIR invoices (VAT and Non-VAT) and fill out BIR Form 1906, then print or save as PDF. Works offline in your browser.">
+<meta property="og:url" content="https://allan02ace.github.io/invoice-template-maker/">
+<meta property="og:image" content="https://allan02ace.github.io/invoice-template-maker/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Invoice Template Maker">
+<meta name="twitter:description" content="Design blank BIR invoices (VAT and Non-VAT) and fill out BIR Form 1906, then print or save as PDF. Works offline in your browser.">
+<meta name="twitter:image" content="https://allan02ace.github.io/invoice-template-maker/preview.jpg">
+<style>
+:root{--bg:#e4e8ee;--bar:#fff;--tx:#1b2a4a;--ac:#1d4e89;--ln:#8884;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161d;--bar:#1c2330;--tx:#e4e8ee;--ac:#7fb0ee}}
+:root[data-theme="dark"]{--bg:#12161d;--bar:#1c2330;--tx:#e4e8ee;--ac:#7fb0ee}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 "Segoe UI",Tahoma,sans-serif}
+.app{display:grid;grid-template-columns:320px 1fr;height:100vh;height:100dvh;overflow:hidden}
+.app>aside,.app>main{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:820px){.app{grid-template-columns:1fr;height:auto;overflow:visible}.app>aside,.app>main{overflow-y:visible}}
+aside{background:var(--bar);border-right:1px solid var(--ln);padding:14px;overflow-y:auto}
+aside h1{font:600 17px Georgia,serif;margin:0 0 4px}
+aside p{margin:0 0 10px;font-size:12px;opacity:.75}
+fieldset{border:1px solid var(--ln);border-radius:8px;margin:0 0 12px;padding:8px 10px 10px}
+legend{font-weight:600;font-size:12px;padding:0 4px;color:var(--ac)}
+label{display:block;font-size:12px;margin:6px 0 2px}
+aside input[type=text],aside input[type=number],aside select{width:100%;font:inherit;padding:6px 8px;border:1px solid #8886;border-radius:6px;background:var(--bar);color:var(--tx)}
+aside input[type=color]{width:100%;height:32px;padding:2px;border:1px solid #8886;border-radius:6px;background:var(--bar)}
+.chk{display:flex;gap:6px;align-items:center;margin:5px 0;font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:inherit;padding:8px 12px;border:1px solid #8886;border-radius:6px;background:var(--bar);color:var(--tx);cursor:pointer}
+button.main{background:var(--ac);color:var(--bar);border-color:var(--ac);width:100%;font-weight:600}
+:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+main{padding:18px 10px 40px;overflow-x:auto}
+.paper{margin:0 auto;background:#fff;color:var(--ink,#1d3a6b);padding:8mm 9mm;box-shadow:0 2px 14px #0003;font:11px Tahoma,Verdana,sans-serif;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.bn{font:700 19px/1.15 Georgia,serif;margin-bottom:4px}
+.biz b{display:block;font:700 18px/1.15 Georgia,serif}
+.biz div{font-size:10.5px;margin-top:1px}
+.title{text-align:right}
+.title b{display:block;font:700 18px/1 Georgia,serif;letter-spacing:.5px}
+.title span{display:block;margin-top:6px;font-size:12px}
+.title em{font-style:normal;font-weight:700;color:#b3261e;font-size:14px}
+.line{display:flex;gap:6px;align-items:flex-end;margin:5px 0}
+.line i{flex:1;border-bottom:1px solid var(--ink,#1d3a6b);height:13px}
+.right{justify-content:flex-end}.right i{flex:0 0 38mm}
+.sold{border:1px solid var(--ink,#1d3a6b);padding:5px 7px;margin:6px 0}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid var(--ink,#1d3a6b);padding:0}
+th{font-size:10.5px;padding:4px;text-align:center}
+td{height:7mm}
+.sum{display:grid;border:1px solid var(--ink,#1d3a6b);border-top:0}
+.sum.two-c{grid-template-columns:1fr 1fr}
+.sum>div{padding:4px 7px}.sum>div+div{border-left:1px solid var(--ink,#1d3a6b)}
+.l{display:flex;justify-content:space-between;gap:6px;align-items:flex-end;font-size:10px;padding:2px 0}
+.l i{flex:0 0 24mm;border-bottom:1px solid var(--ink,#1d3a6b);height:11px}
+.due{font-weight:700;font-size:11.5px;margin-top:3px;border-top:1px solid var(--ink,#1d3a6b);padding-top:4px}
+.foot{display:grid;grid-template-columns:1fr 1.25fr;gap:12px;margin-top:9px;font-size:10px}
+.sig{margin-top:14px;text-align:center;font-size:9px}
+.sig i{display:block;border-bottom:1px solid var(--ink,#1d3a6b);height:14px;margin-bottom:2px}
+.ck{display:flex;gap:12px;margin-top:6px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;margin:8px 0 5px}
+.top .line{margin:0}.top .line i{flex:0 0 38mm}
+.pay{margin:0;gap:8px;font-size:12px;align-items:center}.pay .box{width:15px;height:15px;margin-right:4px;vertical-align:-3px}
+.box{display:inline-block;width:9px;height:9px;border:1px solid var(--ink,#1d3a6b);margin-right:3px;vertical-align:-1px}
+.nv{display:grid;grid-template-columns:1fr 1.25fr;gap:8px 12px;margin-top:8px;font-size:10px;align-items:start}
+.nv .line{margin:2px 0}.nv .line .box{width:13px;height:13px;margin-right:4px}
+.nv .tt{border:1px solid var(--ink,#1d3a6b);padding:3px 7px}
+.nv .nvb{border:1px solid var(--ink,#1d3a6b);padding:6px;text-align:center;font:700 8.5px/1.3 Tahoma,Verdana,sans-serif}
+.nv .rb{padding-top:2px}.nv .cap{text-align:center;font-size:9px;margin-top:2px}
+.nv .atp{margin:0}
+.atp{margin-top:10px;font-size:8.5px;line-height:1.35;white-space:pre-wrap}
+.scr{display:flex;align-items:stretch;gap:6px;font-size:9px;line-height:1.2}
+.scr span{flex:1;align-self:center;padding:2px 0}
+.scr i{flex:0 0 42%;min-height:10mm;border:1px solid var(--ink,#1d3a6b)}
+.scr+.scr i{border-top:0}
+.drt{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;font-size:8px;font-weight:700;margin-top:6px}
+.drt .l{flex:0 0 48mm;font-size:11px;font-weight:700;gap:6px}.drt .l i{flex:1}
+.drr{text-align:center;font-weight:700;font-size:10px;margin:14px 0 24px}
+.drs{border-top:1px solid var(--ink,#1d3a6b);text-align:center;font-weight:700;font-size:10px;padding-top:2px}
+#paper{border:1.5px solid var(--ink,#1d3a6b)}
+.f19{width:210mm;margin:18px auto 0;font:9px/1.2 Arial,Helvetica,sans-serif;color:#000;padding:8mm 10mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.f19 .dln{font-size:8.5px;margin-bottom:2px}
+.fbox{border:1.5px solid #000}
+.fh{display:flex;align-items:center;gap:8px;padding:2px 6px 3px}
+.fh .lg{width:15mm;height:auto;flex:none}
+.fh .l3{font-size:10px;line-height:1.25;flex:0 0 48mm}
+.fh .ft{font:700 18px/1.3 Arial,Helvetica,sans-serif;text-align:center;flex:1}
+.fh .fn{text-align:right;font-size:9.5px;flex:0 0 34mm;line-height:1.25}.fh .fn b{display:block;font-size:24px;line-height:1.05}
+.fi{border-top:1px solid #000;font-size:8.5px;padding:0 3px}
+.fr{display:flex;border-top:1px solid #000}
+.fc{border-left:1px solid #000;min-width:0}.fc:first-child{border-left:0}
+.fl{background:#d0d0d0;font-size:9px;padding:0 3px;line-height:12px}.fl i{font-size:7px}
+.fv{padding:1px 2px}
+.fs{border-top:1px solid #000;background:#d0d0d0;font-weight:700;padding:1px 3px;font-size:9px}
+.fs.n{font-weight:400}
+.cb{display:flex}.cb span{position:relative;flex:1;min-width:0;height:17px;line-height:17px;text-align:center;font:700 12.5px Arial,Helvetica,sans-serif}
+.cb span+span::before{content:'';position:absolute;left:0;bottom:0;height:45%;border-left:1px solid #000}
+.tl{position:relative;height:19px}
+.tl .tx{height:14px;line-height:14px;font:700 13px/14px Arial,Helvetica,sans-serif;letter-spacing:0;white-space:pre;overflow:hidden}
+.tl .tk{position:absolute;left:0;right:0;bottom:0;height:5px;display:flex}
+.tl .tk i{flex:1;border-right:1px solid #000}
+.tins{display:flex;align-items:stretch;height:19px}
+.tins .tg{min-width:0;border:1px solid #000}
+.tins .dsh{flex:0 0 4.5mm;background:#b5b5b5;text-align:center;font:700 12px/19px Arial}
+.pb{border:1px solid #000;height:19px;line-height:17px;padding:0 4px;font:700 12.5px Arial,Helvetica,sans-serif;white-space:nowrap;overflow:hidden}
+.ob{display:inline-block;width:5mm;height:5mm;border:1px solid #000;background:#fff;text-align:center;font:700 12px/5mm Arial;vertical-align:middle;margin:0 3px;font-style:normal}
+.ck2{display:flex;align-items:center;justify-content:center;gap:10px;font-size:10px;padding-top:2px}
+.zc{display:flex;align-items:stretch;border-top:1px solid #000}
+.zl{background:#d0d0d0;flex:1.2;display:flex;align-items:center;justify-content:center;font-size:9px;border-right:1px solid #000}
+.zv{flex:1.3;padding:1px 2px}
+.gr{background:#d0d0d0}
+.tr,.th2{display:grid;grid-template-columns:3fr .7fr .7fr .6fr .6fr .9fr 1.2fr .25fr 1.2fr .9fr;border-top:1px solid #000}
+.tr>div{border-left:1px solid #000;min-height:6.5mm;display:flex;align-items:center;justify-content:center;text-align:center;font:700 12.5px Arial,Helvetica,sans-serif;padding:0 2px;min-width:0}
+.tr>div:first-child{border-left:0;justify-content:flex-start;padding-left:3px}
+.tr>.sp{background:#b5b5b5}
+.th2{background:#d0d0d0}
+.th2>div{border-left:1px solid #000;display:flex;align-items:center;justify-content:center;text-align:center;font-size:7.5px;line-height:1.15;padding:1px 2px;min-width:0}
+.th2>div:first-child{border-left:0;font-size:9px}
+.th2>.sub{border-top:1px solid #000}
+.decl{display:flex;border-top:1px solid #000}
+.decl>div:first-child{flex:2.35;padding:2px 4px;font-size:8px;min-height:30mm;position:relative}
+.decl>div+div{flex:1;border-left:1px solid #000;display:flex;flex-direction:column;font-size:9px;text-align:center;font-style:italic}
+.sg{position:absolute;left:4px;right:4px;bottom:3px;display:flex;gap:14px;font-size:8.5px;text-align:center;font-style:normal}.sg div{flex:1;border-top:1px solid #000;padding-top:1px}
+.rel{background:#d0d0d0;border-top:1px solid #000;padding:2px 3px 3px;margin-top:auto;font-style:normal}
+.rel .cb{background:#fff;margin-top:2px}
+.grp{display:flex;gap:5px}
+.f19 .nt{font-size:8.5px;margin-top:3px}
+
+.flash{animation:fl 1.3s ease-out}
+@keyframes fl{0%{box-shadow:0 0 0 4px var(--ac)}100%{box-shadow:0 0 0 0 transparent}}
+[data-f]{cursor:pointer}
+@media screen{
+ [data-f]:hover{outline:1.5px dashed var(--ac);outline-offset:-2px}
+ [data-f].on{outline:2px solid var(--ac);outline-offset:-2px}
+}
+.actions{max-width:420px;margin:16px auto 0}
+.hint{text-align:center;font-size:12px;opacity:.7;margin:10px}
+@media print{
+ :root{padding:0!important}
+ html,body{height:auto!important;margin:0!important;padding:0!important;background:#fff!important}
+ .app{display:block;height:auto!important;min-height:0!important;overflow:visible!important}
+ .app>aside,.app>main{overflow:visible!important}
+ aside,.hint,.actions{display:none!important}
+ main{padding:0!important;overflow:visible!important}
+ .paper{box-shadow:none!important}
+ [data-f]{outline:none!important;cursor:auto}
+ #paper{break-inside:avoid;break-after:avoid}
+ #paper2{margin:0!important;break-before:page;break-inside:avoid;break-after:avoid}
+}
+</style>
+<style id="pg"></style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <h1>Invoice Template Maker</h1>
+  <p>Design the blank invoice your printer will reproduce. Buyer details and amounts stay empty for handwriting.</p>
+
+  <fieldset><legend>Saved templates</legend>
+    <select id="t_sel" aria-label="Saved templates"></select>
+    <button type="button" id="t_del" style="margin-top:6px;width:100%">Delete selected template</button>
+    <label for="t_name">Save current as</label><input type="text" id="t_name" placeholder="e.g. ED Vehicles - Service Invoice">
+    <button type="button" id="t_save" style="margin-top:6px;width:100%">Save template</button>
+    <p style="margin:6px 0 0;font-size:11px">Pick a template to load it automatically. Saves everything on this page: header, invoice type, printing details, 1906 and printer. Your latest work is also kept automatically.</p>
+  </fieldset>
+
+  <fieldset><legend>Seller header</legend>
+    <label for="biz">Business name</label><input type="text" id="biz" value="ED VEHICLES REPAIR SERVICES">
+    <label for="owner">Proprietor / owner line</label><input type="text" id="owner" value="MARIA LEONORA VARGAS DOMINGO - PROPRIETOR">
+    <label for="tin">TIN line</label><input type="text" id="tin" value="VAT REG TIN 729-815-187-00001">
+    <label for="addr">Address</label><input type="text" id="addr" value="CULLALABO SAN ANTONIO, BURGOS, ISABELA">
+    <label for="contact">Contact (optional)</label><input type="text" id="contact" value="">
+  </fieldset>
+
+  <fieldset><legend>Invoice type</legend>
+    <label for="type">Preset</label>
+    <select id="type"><option value="service">Service Invoice</option><option value="sales">Sales Invoice</option><option value="cash">Cash Invoice</option><option value="charge">Charge Invoice</option><option value="dr">Delivery Receipt</option></select>
+    <label for="tax">Tax type</label>
+    <select id="tax"><option value="VAT">VAT</option><option value="NVAT">Non-VAT</option></select>
+    <label for="title">Title</label><input type="text" id="title">
+    <label for="c1">Column 1</label><input type="text" id="c1">
+    <div class="two"><div><label for="c2">Column 2</label><input type="text" id="c2" value="Quantity"></div><div><label for="c3">Column 3</label><input type="text" id="c3" value="Price"></div></div>
+    <label for="c4">Column 4</label><input type="text" id="c4" value="Amount">
+    <label for="rows">Item rows</label><input type="number" id="rows" min="1" max="30" value="8">
+  </fieldset>
+
+  <fieldset><legend>Sections to include</legend>
+    <label class="chk"><input type="checkbox" id="sSold" checked> Sold to (buyer lines)</label>
+    <label class="chk"><input type="checkbox" id="sVat" checked> VAT breakdown</label>
+    <label class="chk"><input type="checkbox" id="sTot" checked> Totals, discount, withholding</label>
+    <label class="chk"><input type="checkbox" id="sRec" checked> Received amount</label>
+    <label class="chk"><input type="checkbox" id="sPay" checked> Cash sales / Charge boxes</label>
+    <label class="chk"><input type="checkbox" id="sSc" checked> SC / PWD ID and signature</label>
+  </fieldset>
+
+  <fieldset><legend>Printing authority (BIR)</legend>
+    <label for="start">Starting serial no.</label><input type="text" id="start" value="0001" inputmode="numeric">
+    <div class="two"><div><label for="sheets">Sheets per booklet</label><input type="number" id="sheets" min="1" value="50"></div><div><label for="bklts">Booklets</label><input type="number" id="bklts" min="1" value="50"></div></div>
+    <label for="copies">Copies per set (x2 = duplicate)</label><input type="number" id="copies" min="1" value="2">
+    <p id="calc" style="margin:8px 0 0;font-weight:600;color:var(--ac)"></p>
+    <label for="atp3">Printer line (optional)</label><input type="text" id="atp3" value="">
+  </fieldset>
+
+  <fieldset><legend>BIR Form 1906</legend>
+    <label class="chk"><input type="checkbox" id="s1906"> Also print BIR Form 1906 (application for authority to print)</label>
+    <div id="f19opts" hidden>
+      <p style="margin:6px 0">Name, address, booklets, sheets, serial range and copies come from the template above. Add the rest here.</p>
+      <label for="f_tin">Taxpayer TIN</label><input type="text" id="f_tin">
+      <label for="f_name">Registered name (Last, First Middle)</label><input type="text" id="f_name">
+      <label for="f_rdo">RDO code</label><input type="text" id="f_rdo" placeholder="016"><p id="f_off" style="margin:4px 0;font-weight:600;color:var(--ac)"></p>
+      <div class="two"><div><label for="f_zip">ZIP code</label><input type="text" id="f_zip"></div><div><label for="f_contact">Contact no.</label><input type="text" id="f_contact"></div></div>
+      <label for="f_email">Email address</label><input type="text" id="f_email">
+      <label for="f_manner">Manner</label><select id="f_manner"><option>Bound</option><option>Loose Leaf</option></select>
+      <p style="margin:4px 0;font-size:11px">VAT / Non-VAT comes from "Tax type" in Invoice type above.</p>
+      <label for="p_sel" style="margin-top:10px;font-weight:600">Accredited printer</label>
+      <select id="p_sel"></select>
+      <div id="p_lw" hidden><label for="p_label">Name for this new printer</label><input type="text" id="p_label" placeholder="e.g. BANKERS"></div>
+      <button type="button" id="p_del" style="margin-top:6px;padding:4px 10px;font-size:12px">Remove selected printer</button>
+      <p style="margin:6px 0;font-size:11px">Type a new printer TIN with its details and it is saved to this list automatically.</p>
+      <label for="p_tin">Printer TIN</label><input type="text" id="p_tin">
+      <label for="p_acc">Accreditation number</label><input type="text" id="p_acc">
+      <label for="p_date">Date of accreditation (MM/DD/YYYY)</label><input type="text" id="p_date" placeholder="12/18/2023">
+      <label for="p_name">Printer name (Last, First Middle)</label><input type="text" id="p_name">
+      <label for="p_addr">Printer business address</label><input type="text" id="p_addr">
+      <div class="two"><div><label for="p_zip">ZIP code</label><input type="text" id="p_zip"></div><div><label for="p_contact">Contact no.</label><input type="text" id="p_contact"></div></div>
+      <label for="p_email">Printer email</label><input type="text" id="p_email">
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Page</legend>
+    <label for="size">Paper size</label>
+    <select id="size"><option value="A5">A5 (148 × 210 mm)</option><option value="A4" selected>A4 (210 × 297 mm)</option><option value="139.7mm 215.9mm">Half letter</option><option value="215.9mm 279.4mm">Letter</option></select>
+    <label for="ink">Ink color</label><input type="color" id="ink" value="#1d3a6b">
+  </fieldset>
+
+  <p style="margin-top:10px">Everything is remembered in this browser. Send the saved PDF to your printer together with your BIR authority details.</p>
+</aside>
+
+<main>
+  <div class="paper" id="paper"></div>
+  <div class="paper f19" id="paper2" hidden></div>
+  <div class="actions"><button class="main" id="print">Print / Save PDF</button></div>
+  <p class="hint">Live preview. Click any part of the invoice or the 1906 to jump to its box on the left. The blank lines are for handwriting after printing.</p>
+</main>
+</div>
+
+<script>
+const $=i=>document.getElementById(i),KEY='invoice-template-maker:';
+const PRE={
+ service:{title:'SERVICE INVOICE',c1:'Nature of Services'},
+ sales:{title:'SALES INVOICE',c1:'Item Description / Nature of Service'},
+ cash:{title:'CASH INVOICE',c1:'Item Description'},
+ charge:{title:'CHARGE INVOICE',c1:'Item Description'},
+ dr:{title:'DELIVERY RECEIPT',c1:'Description'}
+};
+const ids=['biz','owner','tin','addr','contact','type','title','c1','c2','c3','c4','rows','sSold','sVat','sTot','sRec','sPay','sSc','start','sheets','copies','bklts','atp3','size','ink','s1906','f_tin','f_name','f_rdo','f_zip','f_contact','f_email','f_manner','tax','p_tin','p_acc','p_date','p_name','p_addr','p_zip','p_contact','p_email','p_sel'];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const val=i=>$(i).type==='checkbox'?$(i).checked:$(i).value;
+const row=l=>`<div class="l"><span>${esc(l)}</span><i></i></div>`;
+const line=l=>`<div class="line"><span>${esc(l)}</span><i></i></div>`;
+
+function sizeMm(s){
+  const m={A5:'148mm',A4:'210mm','139.7mm 215.9mm':'139.7mm','215.9mm 279.4mm':'215.9mm'};return m[s];
+}
+const SIZES={A5:[148,210],A4:[210,297],'139.7mm 215.9mm':[139.7,215.9],'215.9mm 279.4mm':[215.9,279.4]};
+const MM=96/25.4;
+/* Invoice box: on A4/Letter it is a portrait 118 x 156 mm block (about 3:4) near the top-left of the sheet;
+   on small sheets (A5, Half letter) it fills the sheet. It is laid out at a 148 mm design width and scaled. */
+function layoutInvoice(print){
+  const p=$('paper'),d=SIZES[val('size')]||SIZES.A4,WD=148,big=d[0]>=200;
+  const tw=big?118:d[0]-8,th=big?156:d[1]-9,mt=big?25:4,ml=big?32:4;
+  const tds=[...p.querySelectorAll('tbody td')],rows=p.querySelectorAll('tbody tr').length||1;
+  tds.forEach(t=>t.style.height='');
+  p.style.zoom='';p.style.minHeight='';p.style.margin='';p.style.width=WD+'mm';
+  let z=tw/WD,tH=th/z,h=p.offsetHeight/MM;
+  if(h>tH){z=th/h;p.style.width=(tw/z)+'mm';tH=th/z}
+  else{
+    for(let k=0;k<2;k++){
+      const cur=tds.length?parseFloat(tds[0].style.height)||7:7;
+      tds.forEach(t=>t.style.height=(cur+(tH-h)/rows)+'mm');
+      h=p.offsetHeight/MM;
+    }
+  }
+  p.style.minHeight=tH+'mm';
+  p.style.zoom=z;
+  if(print)p.style.margin=(mt/z)+'mm 0 0 '+(ml/z)+'mm';
+}
+const LOGO='data:image/png;base64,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';
+const U=s=>String(s||'').toUpperCase();
+const cb=(s,n,st)=>`<div class="cb"${st?` style="${st}"`:''}>${Array.from({length:n},(_,i)=>`<span>${esc(s[i]||'')}</span>`).join('')}</div>`;
+const ob=on=>`<i class="ob">${on?'X':''}</i>`;
+const tg=d=>{let p=0;return [3,3,3,5].map(n=>{const x=`<div class="tg" style="flex:${n}">${cb(d.slice(p,p+n),n)}</div>`;p+=n;return x}).join('<div class="dsh">-</div>')};
+const dg=s=>{const d=s.replace(/\D/g,'');return `<div class="grp">${cb(d.slice(0,2),2,'flex:2')}${cb(d.slice(2,4),2,'flex:2')}${cb(d.slice(4,8),4,'flex:4')}</div>`};
+const two=(s,n)=>cb(s.slice(0,n),n)+cb(s.slice(n,2*n),n);
+const MC=document.createElement('canvas').getContext('2d');
+function wrap2(s,w){MC.font='700 13px Arial,Helvetica,sans-serif';let i=0;while(i<s.length&&MC.measureText(s.slice(0,i+1)).width<=w)i++;return [s.slice(0,i),s.slice(i).trim()]}
+const tl=(s,n)=>`<div class="tl"><div class="tx">${esc(s)}</div><div class="tk">${'<i></i>'.repeat(n)}</div></div>`;
+const two2=(s,n,w)=>{const [a,b]=wrap2(s,w);return tl(a,n)+tl(b,n)};
+function f19(o){
+  const g=o.g,dr=o.dr,bound=g('f_manner')==='Bound',vat=g('tax')!=='NVAT';
+  const dig=v=>String(v).replace(/\D/g,'');
+  const d=dig(g('f_tin').trim()||((g('tin').match(/\d{3}-\d{3}-\d{3}-\d{3,5}/)||[''])[0]));
+  const nm=U(g('f_name').trim()||g('owner').replace(/\s*[-–]\s*PROPRIETOR.*$/i,''));
+  const head=d?/00000$/.test(d):null;const fo=document.getElementById('f_off');if(fo)fo.textContent=d?'ATP applied for: '+(head?'Head Office':'Branch Office')+' (from TIN)':'';
+  const c=(on,t,f)=>`<div${f?` data-f="${f}"`:''}>${on?esc(t):''}</div>`;
+  const R=on=>`<div class="tr"><div data-f="title">${on?esc(U(g('title'))):''}</div><div data-f="tax">${ob(on&&vat)}</div><div data-f="tax">${ob(on&&!vat)}</div>${c(on&&!bound,o.bk,'bklts')}${c(on&&bound,o.bk,'bklts')}${c(on,o.sh,'sheets')}${c(on,o.st,'start')}<div class="sp"></div>${c(on,o.endN,'start')}${c(on,o.cp,'copies')}</div>`;
+  const TH='<div class="th2"><div style="grid-area:1/1/3/2">Description</div><div style="grid-area:1/2/2/4">TYPE</div><div style="grid-area:1/4/2/6">No. of Boxes/<br>Booklets</div><div style="grid-area:1/6/3/7">No. of Sets<br>per Box/<br>Booklet</div><div style="grid-area:1/7/2/10">Serial No.</div><div style="grid-area:1/10/3/11">No. of Copies<br>per Set</div><div class="sub" style="grid-area:2/2">VAT</div><div class="sub" style="grid-area:2/3">Non-VAT</div><div class="sub" style="grid-area:2/4">Loose</div><div class="sub" style="grid-area:2/5">Bound</div><div class="sub" style="grid-area:2/7">Start</div><div class="sub" style="grid-area:2/8"></div><div class="sub" style="grid-area:2/9">End</div></div>';
+  const rows=on=>R(on)+R(false).repeat(4);
+  const lab=(n,t,x)=>`<div class="fl"><b>${n}</b> ${t}${x?` <i>${x}</i>`:''}</div>`;
+  const NI='(Last Name, First Name, Middle Name for Individual)/(Registered Name for Non-Individual)';
+  const zip=(n,k,v)=>`<div class="fc" data-f="${k}" style="flex:1.9;display:flex;flex-direction:column"><div class="fl">&nbsp;</div><div style="flex:1"></div><div class="zc"><div class="zl"><b>${n}</b>&nbsp;ZIP Code</div><div class="zv">${cb(v,4)}</div></div></div>`;
+  return `<div class="dln">(To be filled up by BIR) DLN: ____________________</div><div class="fbox">
+<div class="fh"><img class="lg" src="${LOGO}" alt=""><div class="l3">Republic of the Philippines<br>Department of Finance<br>Bureau of Internal Revenue</div><div class="ft">Application for Authority to<br>Print Invoices</div><div class="fn">BIR Form No.<b>1906</b>January 2024 (ENCS)</div></div>
+<div class="fi">Fill in all applicable white spaces. Mark all appropriate boxes with an “X”</div>
+<div class="fr"><div class="fc" data-f="f_tin" style="flex:5">${lab(1,'Taxpayer’s Identification Number (TIN)')}<div class="fv"><div class="tins">${tg(d)}</div></div></div><div class="fc" data-f="f_tin" style="flex:3">${lab(2,'ATP APPLIED FOR')}<div class="fv ck2">${ob(head===true)} Head Office ${ob(head===false)} Branch Office</div></div><div class="fc" data-f="f_rdo" style="flex:1.3">${lab(3,'RDO Code')}<div class="fv">${cb(g('f_rdo'),3)}</div></div></div>
+<div class="fr"><div class="fc" data-f="f_name" style="flex:1">${lab(4,'Registered Name',NI)}<div class="fv">${two2(nm,40,700)}</div></div></div>
+<div class="fr"><div class="fc" data-f="biz" style="flex:1">${lab(5,'Trade/Business Name,','if applicable')}<div class="fv">${two2(U(g('biz')),40,700)}</div></div></div>
+<div class="fr"><div class="fc" data-f="addr" style="flex:5">${lab(6,'Business Address','(Indicate applicable complete head or branch office address)')}<div class="fv">${two2(U(g('addr')),29,500)}</div></div>${zip('6A','f_zip',g('f_zip'))}</div>
+<div class="fr"><div class="fc" data-f="f_contact" style="flex:1">${lab(7,'Contact Number')}<div class="fv">${cb(g('f_contact'),14)}</div></div><div class="fc" data-f="f_email" style="flex:2.2">${lab(8,'Email Address')}<div class="fv">${cb(g('f_email'),32)}</div></div></div>
+<div class="fs">Accredited Printer’s Details</div>
+<div class="fr"><div class="fc" data-f="p_tin" style="flex:5">${lab(9,'Printer’s TIN')}<div class="fv"><div class="tins">${tg(dig(g('p_tin')))}</div></div></div><div class="fc" data-f="p_acc" style="flex:3">${lab(10,'Printer’s Accreditation Number')}<div class="fv"><div class="pb">${esc(U(g('p_acc')))}</div></div></div><div class="fc" data-f="p_date" style="flex:2.2">${lab(11,'Date of Accreditation','<br>(MM/DD/YYYY)')}<div class="fv">${dg(g('p_date'))}</div></div></div>
+<div class="fr"><div class="fc" data-f="p_name" style="flex:1">${lab(12,'Printer’s Name',NI)}<div class="fv">${tl(wrap2(U(g('p_name')),700)[0],40)}</div></div></div>
+<div class="fr"><div class="fc" data-f="p_addr" style="flex:5">${lab(13,'Printer’s Business Address','(Indicate applicable complete head or branch office address)')}<div class="fv">${two2(U(g('p_addr')),29,500)}</div></div>${zip('13A','p_zip',g('p_zip'))}</div>
+<div class="fr"><div class="fc" data-f="p_contact" style="flex:1">${lab(14,'Contact Number')}<div class="fv">${cb(g('p_contact'),14)}</div></div><div class="fc" data-f="p_email" style="flex:2.2">${lab(15,'Email Address')}<div class="fv">${cb(g('p_email'),32)}</div></div></div>
+<div class="fs">Details of Application for Invoices</div>
+<div class="fr gr"><div class="fc" data-f="f_manner" style="flex:1;display:flex;align-items:center;gap:6px;font-size:10px;padding:1px 3px"><b>16</b> Manner of Invoices &nbsp; ${ob(bound)} Bound &nbsp;&nbsp;&nbsp; ${ob(!bound)} Loose Leaf</div></div>
+<div class="fs n"><b>17</b> Description of Invoices <i style="font-size:7px">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(Attach additional sheet/s, if necessary)</i></div>
+<div class="fs n">A. For Principal Invoices</div>${TH}${rows(!dr)}
+<div class="fs n">B. For Secondary Invoices</div>${TH}${rows(dr)}
+<div class="decl"><div><b style="font-size:9px">18 Declaration</b><br>&nbsp;&nbsp;&nbsp;&nbsp;I declare, under the penalties of perjury that this application has been made in good faith, verified by me and to the best of my knowledge and belief, is true and correct, pursuant to the provisions of the National Internal Revenue Code, as amended, and the regulations issued under authority thereof. Further, I give consent to the processing of my information as contemplated under the *Data Privacy Act of 2012 (RA No. 10173) for legitimate and lawful purposes.<div class="sg"><div>TAXPAYER/AUTHORIZED REPRESENTATIVE<br>(Signature over Printed Name)</div><div>Title/Position of Signatory</div></div></div>
+<div><div style="padding:3px">Stamp of BIR Receiving Office<br>and Date of Receipt</div><div class="rel">Date of Release of Authority to Print<div class="grp"><div style="flex:1">${cb('',2)}</div><div style="flex:1">${cb('',2)}</div><div style="flex:2">${cb('',4)}</div></div><div style="font-size:7.5px">(MM/DD/YYYY)</div></div></div></div>
+</div><div class="nt"><b>*Note:</b> The BIR Data Privacy Policy is in the BIR website (www.bir.gov.ph)</div>`;
+}
+function render(){
+  const g=val,dr=val('type')==='dr',n=Math.max(1,Math.min(30,parseInt(g('rows'),10)||8));
+  const p=$('paper');
+  p.style.setProperty('--ink',g('ink'));
+  $('pg').textContent='@page{size:'+g('size')+';margin:0}';
+  document.title=(g('title')||'Invoice')+' – Template Maker';
+  let h=`<div class="bn" data-f="biz">${esc(g('biz'))}</div><div class="head"><div class="biz"><div data-f="owner">${esc(g('owner'))}</div><div data-f="tin">${esc(g('tin'))}</div><div data-f="addr">${esc(g('addr'))}</div>${g('contact')?`<div data-f="contact">${esc(g('contact'))}</div>`:''}</div>
+  <div class="title"><b data-f="title">${esc(g('title'))}</b>${g('start')?`<span data-f="start">No. <em>${esc(g('start'))}</em></span>`:''}</div></div>
+  <div class="top">${dr?'<div class="line"><span>Delivery Date</span><i></i></div>':g('sPay')?'<div class="ck pay" data-f="sPay"><span><span class="box"></span>CASH SALES</span><span><span class="box"></span>CHARGE</span></div>':'<div></div>'}${dr?'':'<div class="line"><span>Date</span><i></i></div>'}</div>`;
+  if(g('sSold'))h+=`<div class="sold" data-f="sSold"><b>${dr?'DELIVERED TO':'SOLD TO'}</b>${line('Registered Name')}${line('TIN')}${line('Business Address')}</div>`;
+  h+=`<table><thead><tr><th data-f="c1">${esc(g('c1'))}</th><th data-f="c2" style="width:16%">${esc(g('c2'))}</th><th data-f="c3" style="width:17%">${esc(g('c3'))}</th><th data-f="c4" style="width:20%">${esc(g('c4'))}</th></tr></thead><tbody data-f="rows">${'<tr><td></td><td></td><td></td><td></td></tr>'.repeat(n)}</tbody></table>`;
+  const nv=!dr&&g('tax')==='NVAT';
+  const lv=$('sVat').closest('label');if(lv)lv.style.display=nv?'none':'';
+  const vat=!nv&&!dr&&g('sVat'),tot=!nv&&!dr&&g('sTot');
+  if(vat||tot){
+    h+=`<div class="sum ${vat&&tot?'two-c':''}">`;
+    if(vat)h+=`<div data-f="sVat">${row('Vatable Sales')}${row('VAT Amount')}${row('Zero-Rated Sales')}${row('VAT Exempt Sales')}</div>`;
+    if(tot)h+=`<div data-f="sTot">${row('Total Sales (VAT Inclusive)')}${row('Less: VAT')}${row('Amount: Net of VAT')}${row('Less: Discount')}${row('Add: VAT')}${row('Less: W/Holding Tax')}<div class="l due"><span>Total Amount Due</span><i></i></div></div>`;
+    h+='</div>';
+  }
+  if(!dr&&!nv&&(g('sRec')||g('sSc'))){
+    h+='<div class="foot"><div data-f="sRec">';
+    if(g('sRec'))h+=`${line('Received the amount of')}${line('P')}`;
+    h+='</div><div data-f="sSc">';
+    if(g('sSc'))h+=`<div class="scr"><span>SC/PWD/NAAC/MOV/ Solo Parent ID No.:</span><i></i></div><div class="scr"><span>SC/PWD/NAAC/MOV/ Solo Parent Signature</span><i></i></div>`;
+    h+='</div></div>';
+  }
+  if(dr)h+=`<div class="drt"><span>THIS DOCUMENT IS NOT VALID FOR CLAIM OF INPUT TAX</span><div class="l"><span>TOTAL</span><i></i></div></div><div class="drr">Received the above merchandise in good order and condition</div><div class="drs">Customer / Authorized Representative</div>`;
+  const st=String(g('start')).trim(),sn=parseInt(st,10),sh=Math.max(1,parseInt(g('sheets'),10)||1),bk=Math.max(1,parseInt(g('bklts'),10)||1),cp=Math.max(1,parseInt(g('copies'),10)||1),tot2=sh*bk;
+  const endN=isNaN(sn)?'':String(sn+tot2-1).padStart(st.length,'0');
+  $('calc').textContent=endN?`${bk} booklets × ${sh} = ${tot2.toLocaleString('en-PH')} invoices (${st}–${endN})`:'Enter a starting number';
+  const a=['BIR Authority to Print No. OCN:','Date Issued: ______'+(endN?`     ${bk}bklts   ${sh}x${cp}   ${st}-${endN}`:''),g('atp3')].filter(Boolean);
+  const atpH=a.length?`<div class="atp" data-f="start">${a.map(esc).join('<br>')}</div>`:'';
+  if(nv)h+=`<div class="nv"><div>${g('sRec')?`<div class="line" data-f="sRec"><span class="box"></span><span>Received the amount of</span><i></i></div>`:''}</div><div>${g('sTot')?`<div class="tt" data-f="sTot">${row('Total Sales')}${row('Less: Discount')}${row('Less: W/Holding Tax')}<div class="l due"><span>Total Amount Due</span><i></i></div></div>`:''}</div><div class="nvb">THIS DOCUMENT IS NOT VALID<br>FOR CLAIM OF INPUT TAX</div><div class="rb"><div class="line"><span>Received by:</span><i></i></div><div class="cap">Cashier / Authorized Representative</div></div><div>${atpH}</div><div>${g('sSc')?`<div data-f="sSc"><div class="scr"><span>SC/PWD/NAAC/MOV/ Solo Parent ID No.:</span><i></i></div><div class="scr"><span>SC/PWD/NAAC/MOV/ Solo Parent Signature</span><i></i></div></div>`:''}</div></div>`;
+  else h+=atpH;
+  p.innerHTML=h;
+  const p2=$('paper2'),on19=g('s1906');p2.hidden=!on19;$('f19opts').hidden=!on19;p2.innerHTML=on19?f19({g,dr,st,endN,bk,sh,cp}):'';
+  $('print').textContent=on19?'Print invoice + BIR Form 1906 / Save PDF':'Print invoice / Save PDF';
+  layoutInvoice(false);
+  mark(activeId);
+}
+function save(){try{const o={};ids.forEach(i=>o[i]=val(i));localStorage.setItem(KEY+'s',JSON.stringify(o))}catch(e){}}
+function migrate(o){if(o&&!('tax' in o)&&o.f_type)o.tax=o.f_type==='Non-VAT'?'NVAT':'VAT'}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY+'s')||'{}');migrate(o);ids.forEach(i=>{if(!(i in o))return;$(i).type==='checkbox'?$(i).checked=o[i]:$(i).value=o[i]})}catch(e){}}
+function preset(){const t=PRE[$('type').value];$('title').value=t.title;$('c1').value=t.c1}
+const PK=KEY+'printers',PF={tin:'p_tin',acc:'p_acc',date:'p_date',pname:'p_name',addr:'p_addr',zip:'p_zip',contact:'p_contact',email:'p_email'};
+const BANKERS={name:'BANKERS',tin:'183-371-175-00000',acc:'015MP20230000000005',date:'12/18/2023',pname:'SILVERIO, RONALD MELCHOR DANTES',addr:'RAMOS EAST 3310 SAN ISIDRO ISABELA PHILIPPINES',zip:'3310',contact:'09171857734',email:'bankerspress@yahoo.com'};
+let printers=[];
+function pload(){try{printers=JSON.parse(localStorage.getItem(PK)||'null')||[]}catch(e){printers=[]}if(!printers.length)printers=[BANKERS]}
+function psave(){try{localStorage.setItem(PK,JSON.stringify(printers))}catch(e){}}
+function pfill(p){for(const k in PF)$(PF[k]).value=p[k]||''}
+function pdraw(sel){$('p_sel').innerHTML='<option value="">New printer…</option>'+printers.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');$('p_sel').value=sel==null?'':String(sel);$('p_lw').hidden=$('p_sel').value!==''}
+function plearn(){
+  const d=$('p_tin').value.replace(/\D/g,'');if(d.length<14)return;
+  const rec={};for(const k in PF)rec[k]=$(PF[k]).value.trim();
+  let i=printers.findIndex(p=>p.tin.replace(/\D/g,'')===d);
+  if(i<0){rec.name=($('p_label').value.trim()||rec.pname||rec.tin).toUpperCase();printers.push(rec);i=printers.length-1;$('p_label').value=''}
+  else{rec.name=printers[i].name;printers[i]=rec}
+  psave();pdraw(i);
+}
+pload();pdraw(null);
+load();
+$('p_lw').hidden=$('p_sel').value!=='';
+if(!$('p_sel').value&&!$('p_tin').value){$('p_sel').value='0';pfill(printers[0]);$('p_lw').hidden=true}
+document.addEventListener('input',e=>{
+  const id=e.target.id;
+  if(id==='p_sel'){const v=$('p_sel').value;$('p_lw').hidden=v!=='';if(v!=='')pfill(printers[+v])}
+  else if(Object.values(PF).includes(id))plearn();
+});
+$('p_del').onclick=()=>{const v=$('p_sel').value;if(v===''||!confirm('Remove '+printers[+v].name+' from the saved printers?'))return;printers.splice(+v,1);psave();pdraw(null);render();save()};
+const dTin=()=>($('tin').value.match(/\d{3}-\d{3}-\d{3}-\d{3,5}/)||[''])[0];
+const dName=()=>$('owner').value.replace(/\s*[-–]\s*PROPRIETOR.*$/i,'').trim();
+const TS=[['f_tin',dTin],['f_name',dName]];
+function tsync(){TS.forEach(([id,fn])=>{const e=$(id);if(e.dataset.auto==='1')e.value=fn()})}
+TS.forEach(([id,fn])=>{const e=$(id);if(e.value===''||e.value===fn())e.dataset.auto='1'});
+tsync();
+document.addEventListener('input',e=>{
+  const id=e.target.id;
+  if(id==='tin'||id==='owner')tsync();
+  else{const t=TS.find(x=>x[0]===id);if(t)e.target.dataset.auto=e.target.value===t[1]()?'1':'0'}
+});
+const TK=KEY+'templates';
+function tget(){try{return JSON.parse(localStorage.getItem(TK)||'{}')}catch(e){return {}}}
+function tput(o){try{localStorage.setItem(TK,JSON.stringify(o))}catch(e){}}
+function tdraw(sel){const o=tget();$('t_sel').innerHTML='<option value="">Choose a saved template</option>'+Object.keys(o).sort().map(k=>`<option>${esc(k)}</option>`).join('');if(sel&&o[sel])$('t_sel').value=sel}
+$('t_save').onclick=()=>{
+  const name=$('t_name').value.trim()||$('t_sel').value;
+  if(!name){alert('Type a name for this template first.');return}
+  const o=tget();if(o[name]&&!confirm('Replace the saved template "'+name+'"?'))return;
+  const snap={};ids.forEach(i=>snap[i]=val(i));o[name]=snap;tput(o);tdraw(name);$('t_name').value=name;
+};
+$('t_sel').addEventListener('change',()=>{
+  const name=$('t_sel').value;if(!name)return;const o=tget()[name];if(!o)return;migrate(o);
+  ids.forEach(i=>{if(!(i in o))return;$(i).type==='checkbox'?$(i).checked=o[i]:$(i).value=o[i]});
+  $('p_lw').hidden=$('p_sel').value!=='';
+  TS.forEach(([id,fn])=>{const e=$(id);e.dataset.auto=(e.value===''||e.value===fn())?'1':'0'});
+  $('t_name').value=name;render();save();
+});
+$('t_del').onclick=()=>{const name=$('t_sel').value;if(!name||!confirm('Delete the saved template "'+name+'"?'))return;const o=tget();delete o[name];tput(o);tdraw();$('t_name').value=''};
+tdraw();
+if(!$('title').value)preset();
+$('type').addEventListener('change',()=>{preset();render();save()});
+$('tax').addEventListener('change',()=>{
+  const nv=$('tax').value==='NVAT',t=$('tin');
+  if(nv&&/^\s*VAT\s+REG\b/i.test(t.value))t.value=t.value.replace(/^\s*VAT\s+REG\b/i,'NON-VAT REG');
+  else if(!nv&&/^\s*NON-?VAT\s+REG\b/i.test(t.value))t.value=t.value.replace(/^\s*NON-?VAT\s+REG\b/i,'VAT REG');
+  if(nv&&$('c3').value==='Price')$('c3').value='Unit Price';
+  else if(!nv&&$('c3').value==='Unit Price')$('c3').value='Price';
+  tsync();render();save();
+});
+document.addEventListener('input',()=>{render();save()});
+function fit(el,wMm,hMm){
+  el.style.zoom='';el.style.width=wMm+'mm';
+  const avail=hMm*MM,h=el.offsetHeight;
+  if(h>avail){const z=avail/h;el.style.zoom=z;el.style.width=(wMm/z)+'mm'}
+}
+/* Chrome/Edge/Brave use the page title as the default "Save as PDF" file name:
+   Trade name + branch code (last 5 digits of the TIN) + doc type */
+function pdfName(){
+  const tin=String($('f_tin').value||$('tin').value).replace(/\D/g,'');
+  const m=String($('tin').value).match(/\d{3}-\d{3}-\d{3}-(\d{3,5})/);
+  const br=tin.length>=12?tin.slice(9):(m?m[1]:'');
+  return [$('biz').value,br,$('title').value].map(x=>String(x||'').trim()).filter(Boolean).join(' ').replace(/[\\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim()||'Invoice';
+}
+function prep(){
+  document.title=pdfName();
+  document.body.className='pm-print';
+  const both=$('s1906').checked;
+  $('pg').textContent='@page{size:'+(both?'A4':$('size').value)+';margin:0}';
+  layoutInvoice(true);
+  if(both)fit($('paper2'),210,296);
+}
+function doPrint(){prep();window.print()}
+window.addEventListener('beforeprint',()=>{if(!document.body.className)prep()});
+window.addEventListener('afterprint',()=>{
+  document.body.className='';
+  const q=$('paper2');q.style.zoom='';q.style.width='';
+  render();
+});
+$('print').onclick=doPrint;
+/* ---- link preview <-> form ---- */
+let activeId=null,linking=false;
+const SIDE=document.querySelector('aside'),MAIN=document.querySelector('main');
+function mark(id){
+  activeId=id||null;
+  MAIN.querySelectorAll('[data-f].on').forEach(e=>e.classList.remove('on'));
+  if(id)MAIN.querySelectorAll('[data-f="'+id+'"]').forEach(e=>e.classList.add('on'));
+}
+function reveal(box,el,force){
+  const r=el.getBoundingClientRect(),b=box.getBoundingClientRect();
+  const scrollable=box.scrollHeight>box.clientHeight+1&&getComputedStyle(box).overflowY!=='visible';
+  if(scrollable){
+    if(force||r.top<b.top||r.bottom>b.bottom)box.scrollBy({top:r.top-b.top-(b.height-r.height)/2,behavior:'smooth'});
+  }else if(force)el.scrollIntoView({block:'center',behavior:'smooth'});
+}
+MAIN.addEventListener('click',e=>{
+  const t=e.target.closest('[data-f]');if(!t)return;
+  const inp=$(t.dataset.f);if(!inp||!SIDE.contains(inp)||!inp.offsetParent)return;
+  linking=true;mark(t.dataset.f);
+  reveal(SIDE,inp,true);
+  inp.focus({preventScroll:true});
+  if(inp.type==='text'||inp.type==='number')inp.select();
+  inp.classList.remove('flash');void inp.offsetWidth;inp.classList.add('flash');
+  setTimeout(()=>{linking=false},80);
+});
+SIDE.addEventListener('focusin',e=>{
+  const id=e.target.id;if(!id)return;
+  const el=MAIN.querySelector('[data-f="'+id+'"]');if(!el)return;
+  mark(id);
+  if(!linking)reveal(MAIN,el,false);
+});
+SIDE.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a||!SIDE.contains(a))mark(null)},0));
+render();
+</script>
+</body>
+</html>
