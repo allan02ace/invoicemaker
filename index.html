@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Invoice Template Maker</title>
-<meta name="description" content="Design blank BIR invoices (VAT and Non-VAT) and fill out BIR Form 1906, then print or save as PDF. Works offline in your browser.">
+<meta name="description" content="Design blank BIR invoices (VAT and Non-VAT), payment / cash vouchers and fill out BIR Form 1906, then print or save as PDF. Works offline in your browser.">
 <meta name="theme-color" content="#1d4e89">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -13,14 +13,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Invoice Template Maker">
-<meta property="og:description" content="Design blank BIR invoices (VAT and Non-VAT) and fill out BIR Form 1906, then print or save as PDF. Works offline in your browser.">
+<meta property="og:description" content="Design blank BIR invoices (VAT and Non-VAT), payment / cash vouchers and fill out BIR Form 1906, then print or save as PDF. Works offline in your browser.">
 <meta property="og:url" content="https://allan02ace.github.io/invoice-template-maker/">
 <meta property="og:image" content="https://allan02ace.github.io/invoice-template-maker/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Invoice Template Maker">
-<meta name="twitter:description" content="Design blank BIR invoices (VAT and Non-VAT) and fill out BIR Form 1906, then print or save as PDF. Works offline in your browser.">
+<meta name="twitter:description" content="Design blank BIR invoices (VAT and Non-VAT), payment / cash vouchers and fill out BIR Form 1906, then print or save as PDF. Works offline in your browser.">
 <meta name="twitter:image" content="https://allan02ace.github.io/invoice-template-maker/preview.jpg">
 <style>
 :root{--bg:#e4e8ee;--bar:#fff;--tx:#1b2a4a;--ac:#1d4e89;--ln:#8884;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -34,6 +34,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 "Segoe UI",Taho
 @media(max-width:820px){.app{grid-template-columns:1fr;height:auto;overflow:visible}.app>aside,.app>main{overflow-y:visible}}
 aside{background:var(--bar);border-right:1px solid var(--ln);padding:14px;overflow-y:auto}
 aside h1{font:600 17px Georgia,serif;margin:0 0 4px}
+.kind{margin:0 0 12px}
 aside p{margin:0 0 10px;font-size:12px;opacity:.75}
 fieldset{border:1px solid var(--ln);border-radius:8px;margin:0 0 12px;padding:8px 10px 10px}
 legend{font-weight:600;font-size:12px;padding:0 4px;color:var(--ac)}
@@ -141,6 +142,13 @@ td{height:7mm}
 .grp{display:flex;gap:5px}
 .f19 .nt{font-size:8.5px;margin-top:3px}
 
+.vh{text-align:center}.vh .bn{font-size:22px;margin-bottom:3px}.vh div:not(.bn){font-size:10.5px;margin-top:1px}
+.vt{text-align:right;font:700 13px/1.2 Georgia,serif;letter-spacing:.5px;margin-top:6px}
+.vno{color:#b3261e;font-size:14px;white-space:nowrap}
+.vrb{display:grid;grid-template-columns:1.7fr 1fr;gap:10px}.vrb .line{margin:0 0 3px}
+.vsg{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px;text-align:center;font-size:10.5px}
+.vsg i{display:block;border-bottom:1px solid var(--ink,#1d3a6b);height:18px;margin:2px 0}.vsg span{display:block;font-size:8.5px}
+.vb{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px;align-items:center}.vb .atp{margin:0}
 .flash{animation:fl 1.3s ease-out}
 @keyframes fl{0%{box-shadow:0 0 0 4px var(--ac)}100%{box-shadow:0 0 0 0 transparent}}
 [data-f]{cursor:pointer}
@@ -169,7 +177,12 @@ td{height:7mm}
 <div class="app">
 <aside>
   <h1>Invoice Template Maker</h1>
-  <p>Design the blank invoice your printer will reproduce. Buyer details and amounts stay empty for handwriting.</p>
+  <div class="kind">
+    <label for="type">Kind of invoice</label>
+    <select id="type"><option value="service">Service Invoice</option><option value="sales">Sales Invoice</option><option value="cash">Cash Invoice</option><option value="charge">Charge Invoice</option><option value="dr">Delivery Receipt</option><option value="voucher">Payment / Cash Voucher</option></select>
+    <div id="vname_w" hidden><label for="vname">Voucher name (one template, two names)</label>
+    <select id="vname"><option value="CASH VOUCHER">Cash Voucher</option><option value="PAYMENT VOUCHER">Payment Voucher</option></select></div>
+  </div>
 
   <fieldset><legend>Saved templates</legend>
     <select id="t_sel" aria-label="Saved templates"></select>
@@ -188,24 +201,22 @@ td{height:7mm}
   </fieldset>
 
   <fieldset><legend>Invoice type</legend>
-    <label for="type">Preset</label>
-    <select id="type"><option value="service">Service Invoice</option><option value="sales">Sales Invoice</option><option value="cash">Cash Invoice</option><option value="charge">Charge Invoice</option><option value="dr">Delivery Receipt</option></select>
     <label for="tax">Tax type</label>
     <select id="tax"><option value="VAT">VAT</option><option value="NVAT">Non-VAT</option></select>
     <label for="title">Title</label><input type="text" id="title">
     <label for="c1">Column 1</label><input type="text" id="c1">
-    <div class="two"><div><label for="c2">Column 2</label><input type="text" id="c2" value="Quantity"></div><div><label for="c3">Column 3</label><input type="text" id="c3" value="Price"></div></div>
+    <div class="two" id="c23"><div><label for="c2">Column 2</label><input type="text" id="c2" value="Quantity"></div><div><label for="c3">Column 3</label><input type="text" id="c3" value="Price"></div></div>
     <label for="c4">Column 4</label><input type="text" id="c4" value="Amount">
     <label for="rows">Item rows</label><input type="number" id="rows" min="1" max="30" value="8">
   </fieldset>
 
   <fieldset><legend>Sections to include</legend>
-    <label class="chk"><input type="checkbox" id="sSold" checked> Sold to (buyer lines)</label>
+    <label class="chk"><input type="checkbox" id="sSold" checked> <span data-vl="Received by / payee lines">Sold to (buyer lines)</span></label>
     <label class="chk"><input type="checkbox" id="sVat" checked> VAT breakdown</label>
     <label class="chk"><input type="checkbox" id="sTot" checked> Totals, discount, withholding</label>
     <label class="chk"><input type="checkbox" id="sRec" checked> Received amount</label>
-    <label class="chk"><input type="checkbox" id="sPay" checked> Cash sales / Charge boxes</label>
-    <label class="chk"><input type="checkbox" id="sSc" checked> SC / PWD ID and signature</label>
+    <label class="chk"><input type="checkbox" id="sPay" checked> <span data-vl="Cash / Check boxes">Cash sales / Charge boxes</span></label>
+    <label class="chk"><input type="checkbox" id="sSc" checked> <span data-vl="Authorized representative signatures">SC / PWD ID and signature</span></label>
   </fieldset>
 
   <fieldset><legend>Printing authority (BIR)</legend>
@@ -266,9 +277,10 @@ const PRE={
  sales:{title:'SALES INVOICE',c1:'Item Description / Nature of Service'},
  cash:{title:'CASH INVOICE',c1:'Item Description'},
  charge:{title:'CHARGE INVOICE',c1:'Item Description'},
- dr:{title:'DELIVERY RECEIPT',c1:'Description'}
+ dr:{title:'DELIVERY RECEIPT',c1:'Description'},
+ voucher:{title:'CASH VOUCHER',c1:'Item Description / Nature of Services',c4:'Amount',rows:10}
 };
-const ids=['biz','owner','tin','addr','contact','type','title','c1','c2','c3','c4','rows','sSold','sVat','sTot','sRec','sPay','sSc','start','sheets','copies','bklts','atp3','size','ink','s1906','f_tin','f_name','f_rdo','f_zip','f_contact','f_email','f_manner','tax','p_tin','p_acc','p_date','p_name','p_addr','p_zip','p_contact','p_email','p_sel'];
+const ids=['biz','owner','tin','addr','contact','type','vname','title','c1','c2','c3','c4','rows','sSold','sVat','sTot','sRec','sPay','sSc','start','sheets','copies','bklts','atp3','size','ink','s1906','f_tin','f_name','f_rdo','f_zip','f_contact','f_email','f_manner','tax','p_tin','p_acc','p_date','p_name','p_addr','p_zip','p_contact','p_email','p_sel'];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const val=i=>$(i).type==='checkbox'?$(i).checked:$(i).value;
 const row=l=>`<div class="l"><span>${esc(l)}</span><i></i></div>`;
@@ -346,27 +358,33 @@ function f19(o){
 <div><div style="padding:3px">Stamp of BIR Receiving Office<br>and Date of Receipt</div><div class="rel">Date of Release of Authority to Print<div class="grp"><div style="flex:1">${cb('',2)}</div><div style="flex:1">${cb('',2)}</div><div style="flex:2">${cb('',4)}</div></div><div style="font-size:7.5px">(MM/DD/YYYY)</div></div></div></div>
 </div><div class="nt"><b>*Note:</b> The BIR Data Privacy Policy is in the BIR website (www.bir.gov.ph)</div>`;
 }
+/* Payment Voucher / Cash Voucher: one layout, two names (see #vname) */
+const VH=g=>`<div class="vh"><div class="bn" data-f="biz">${esc(g('biz'))}</div><div data-f="addr">${esc(g('addr'))}</div><div data-f="owner">${esc(g('owner'))}</div><div data-f="tin">${esc(g('tin'))}</div>${g('contact')?`<div data-f="contact">${esc(g('contact'))}</div>`:''}</div><div class="vt" data-f="title">${esc(g('title'))}</div><div class="top">${g('sPay')?'<div class="ck pay" data-f="sPay"><span><span class="box"></span>CASH</span><span><span class="box"></span>CHECK</span></div>':'<div></div>'}${g('start')?`<div class="vno" data-f="start">Voucher no. ${esc(g('start'))}</div>`:'<div></div>'}</div>${g('sSold')?`<div class="sold" data-f="sSold"><div class="vrb"><div class="line"><b>RECEIVED BY:</b><i></i></div><div class="line"><b>DATE:</b><i></i></div></div>${line('Registered Name')}${line('TIN')}${line('Business Address')}</div>`:''}`;
+const VF=(g,atpH)=>`${g('sSc')?`<div class="vsg" data-f="sSc"><div><div>${esc(g('biz'))}</div><i></i><span>Authorized Representative</span></div><div><div>SELLER</div><i></i><span>Authorized Representative</span></div></div>`:''}<div class="vb"><div>${atpH}</div><div class="nvb">THIS DOCUMENT IS NOT VALID<br>AS A CLAIM FOR INPUT TAX</div></div>`;
 function render(){
-  const g=val,dr=val('type')==='dr',n=Math.max(1,Math.min(30,parseInt(g('rows'),10)||8));
+  const g=val,dr=val('type')==='dr',vc=val('type')==='voucher',n=Math.max(1,Math.min(30,parseInt(g('rows'),10)||8));
   const p=$('paper');
   p.style.setProperty('--ink',g('ink'));
   $('pg').textContent='@page{size:'+g('size')+';margin:0}';
   document.title=(g('title')||'Invoice')+' – Template Maker';
-  let h=`<div class="bn" data-f="biz">${esc(g('biz'))}</div><div class="head"><div class="biz"><div data-f="owner">${esc(g('owner'))}</div><div data-f="tin">${esc(g('tin'))}</div><div data-f="addr">${esc(g('addr'))}</div>${g('contact')?`<div data-f="contact">${esc(g('contact'))}</div>`:''}</div>
+  $('vname_w').hidden=!vc;$('c23').hidden=vc;
+  ['sVat','sTot','sRec'].forEach(i=>{const l=$(i).closest('label');if(l)l.style.display=vc?'none':''});
+  document.querySelectorAll('[data-vl]').forEach(e=>{if(!e.dataset.vo)e.dataset.vo=e.textContent;e.textContent=vc?e.dataset.vl:e.dataset.vo});
+  let h=vc?VH(g):`<div class="bn" data-f="biz">${esc(g('biz'))}</div><div class="head"><div class="biz"><div data-f="owner">${esc(g('owner'))}</div><div data-f="tin">${esc(g('tin'))}</div><div data-f="addr">${esc(g('addr'))}</div>${g('contact')?`<div data-f="contact">${esc(g('contact'))}</div>`:''}</div>
   <div class="title"><b data-f="title">${esc(g('title'))}</b>${g('start')?`<span data-f="start">No. <em>${esc(g('start'))}</em></span>`:''}</div></div>
   <div class="top">${dr?'<div class="line"><span>Delivery Date</span><i></i></div>':g('sPay')?'<div class="ck pay" data-f="sPay"><span><span class="box"></span>CASH SALES</span><span><span class="box"></span>CHARGE</span></div>':'<div></div>'}${dr?'':'<div class="line"><span>Date</span><i></i></div>'}</div>`;
-  if(g('sSold'))h+=`<div class="sold" data-f="sSold"><b>${dr?'DELIVERED TO':'SOLD TO'}</b>${line('Registered Name')}${line('TIN')}${line('Business Address')}</div>`;
-  h+=`<table><thead><tr><th data-f="c1">${esc(g('c1'))}</th><th data-f="c2" style="width:16%">${esc(g('c2'))}</th><th data-f="c3" style="width:17%">${esc(g('c3'))}</th><th data-f="c4" style="width:20%">${esc(g('c4'))}</th></tr></thead><tbody data-f="rows">${'<tr><td></td><td></td><td></td><td></td></tr>'.repeat(n)}</tbody></table>`;
-  const nv=!dr&&g('tax')==='NVAT';
+  if(!vc&&g('sSold'))h+=`<div class="sold" data-f="sSold"><b>${dr?'DELIVERED TO':'SOLD TO'}</b>${line('Registered Name')}${line('TIN')}${line('Business Address')}</div>`;
+  h+=`<table><thead><tr><th data-f="c1">${esc(g('c1'))}</th>${vc?'':`<th data-f="c2" style="width:16%">${esc(g('c2'))}</th><th data-f="c3" style="width:17%">${esc(g('c3'))}</th>`}<th data-f="c4" style="width:${vc?'28%':'20%'}">${esc(g('c4'))}</th></tr></thead><tbody data-f="rows">${(vc?'<tr><td></td><td></td></tr>':'<tr><td></td><td></td><td></td><td></td></tr>').repeat(n)}</tbody></table>`;
+  const nv=!dr&&!vc&&g('tax')==='NVAT';
   const lv=$('sVat').closest('label');if(lv)lv.style.display=nv?'none':'';
-  const vat=!nv&&!dr&&g('sVat'),tot=!nv&&!dr&&g('sTot');
+  const vat=!nv&&!dr&&!vc&&g('sVat'),tot=!nv&&!dr&&!vc&&g('sTot');
   if(vat||tot){
     h+=`<div class="sum ${vat&&tot?'two-c':''}">`;
     if(vat)h+=`<div data-f="sVat">${row('Vatable Sales')}${row('VAT Amount')}${row('Zero-Rated Sales')}${row('VAT Exempt Sales')}</div>`;
     if(tot)h+=`<div data-f="sTot">${row('Total Sales (VAT Inclusive)')}${row('Less: VAT')}${row('Amount: Net of VAT')}${row('Less: Discount')}${row('Add: VAT')}${row('Less: W/Holding Tax')}<div class="l due"><span>Total Amount Due</span><i></i></div></div>`;
     h+='</div>';
   }
-  if(!dr&&!nv&&(g('sRec')||g('sSc'))){
+  if(!dr&&!nv&&!vc&&(g('sRec')||g('sSc'))){
     h+='<div class="foot"><div data-f="sRec">';
     if(g('sRec'))h+=`${line('Received the amount of')}${line('P')}`;
     h+='</div><div data-f="sSc">';
@@ -379,10 +397,11 @@ function render(){
   $('calc').textContent=endN?`${bk} booklets × ${sh} = ${tot2.toLocaleString('en-PH')} invoices (${st}–${endN})`:'Enter a starting number';
   const a=['BIR Authority to Print No. OCN:','Date Issued: ______'+(endN?`     ${bk}bklts   ${sh}x${cp}   ${st}-${endN}`:''),g('atp3')].filter(Boolean);
   const atpH=a.length?`<div class="atp" data-f="start">${a.map(esc).join('<br>')}</div>`:'';
-  if(nv)h+=`<div class="nv"><div>${g('sRec')?`<div class="line" data-f="sRec"><span class="box"></span><span>Received the amount of</span><i></i></div>`:''}</div><div>${g('sTot')?`<div class="tt" data-f="sTot">${row('Total Sales')}${row('Less: Discount')}${row('Less: W/Holding Tax')}<div class="l due"><span>Total Amount Due</span><i></i></div></div>`:''}</div><div class="nvb">THIS DOCUMENT IS NOT VALID<br>FOR CLAIM OF INPUT TAX</div><div class="rb"><div class="line"><span>Received by:</span><i></i></div><div class="cap">Cashier / Authorized Representative</div></div><div>${atpH}</div><div>${g('sSc')?`<div data-f="sSc"><div class="scr"><span>SC/PWD/NAAC/MOV/ Solo Parent ID No.:</span><i></i></div><div class="scr"><span>SC/PWD/NAAC/MOV/ Solo Parent Signature</span><i></i></div></div>`:''}</div></div>`;
+  if(vc)h+=VF(g,atpH);
+  else if(nv)h+=`<div class="nv"><div>${g('sRec')?`<div class="line" data-f="sRec"><span class="box"></span><span>Received the amount of</span><i></i></div>`:''}</div><div>${g('sTot')?`<div class="tt" data-f="sTot">${row('Total Sales')}${row('Less: Discount')}${row('Less: W/Holding Tax')}<div class="l due"><span>Total Amount Due</span><i></i></div></div>`:''}</div><div class="nvb">THIS DOCUMENT IS NOT VALID<br>FOR CLAIM OF INPUT TAX</div><div class="rb"><div class="line"><span>Received by:</span><i></i></div><div class="cap">Cashier / Authorized Representative</div></div><div>${atpH}</div><div>${g('sSc')?`<div data-f="sSc"><div class="scr"><span>SC/PWD/NAAC/MOV/ Solo Parent ID No.:</span><i></i></div><div class="scr"><span>SC/PWD/NAAC/MOV/ Solo Parent Signature</span><i></i></div></div>`:''}</div></div>`;
   else h+=atpH;
   p.innerHTML=h;
-  const p2=$('paper2'),on19=g('s1906');p2.hidden=!on19;$('f19opts').hidden=!on19;p2.innerHTML=on19?f19({g,dr,st,endN,bk,sh,cp}):'';
+  const p2=$('paper2'),on19=g('s1906');p2.hidden=!on19;$('f19opts').hidden=!on19;p2.innerHTML=on19?f19({g,dr:dr||vc,st,endN,bk,sh,cp}):'';
   $('print').textContent=on19?'Print invoice + BIR Form 1906 / Save PDF':'Print invoice / Save PDF';
   layoutInvoice(false);
   mark(activeId);
@@ -390,7 +409,8 @@ function render(){
 function save(){try{const o={};ids.forEach(i=>o[i]=val(i));localStorage.setItem(KEY+'s',JSON.stringify(o))}catch(e){}}
 function migrate(o){if(o&&!('tax' in o)&&o.f_type)o.tax=o.f_type==='Non-VAT'?'NVAT':'VAT'}
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY+'s')||'{}');migrate(o);ids.forEach(i=>{if(!(i in o))return;$(i).type==='checkbox'?$(i).checked=o[i]:$(i).value=o[i]})}catch(e){}}
-function preset(){const t=PRE[$('type').value];$('title').value=t.title;$('c1').value=t.c1}
+function preset(){const t=PRE[$('type').value];$('title').value=t.title;$('c1').value=t.c1;if($('type').value==='voucher'){$('title').value=$('vname').value;$('c4').value=t.c4;$('rows').value=t.rows}}
+$('vname').addEventListener('change',()=>{if($('type').value==='voucher'){$('title').value=$('vname').value;render();save()}});
 const PK=KEY+'printers',PF={tin:'p_tin',acc:'p_acc',date:'p_date',pname:'p_name',addr:'p_addr',zip:'p_zip',contact:'p_contact',email:'p_email'};
 const BANKERS={name:'BANKERS',tin:'183-371-175-00000',acc:'015MP20230000000005',date:'12/18/2023',pname:'SILVERIO, RONALD MELCHOR DANTES',addr:'RAMOS EAST 3310 SAN ISIDRO ISABELA PHILIPPINES',zip:'3310',contact:'09171857734',email:'bankerspress@yahoo.com'};
 let printers=[];
